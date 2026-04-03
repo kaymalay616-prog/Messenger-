@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Live Messenger | Register First</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #1a1a2e;
+            background-image: radial-gradient(circle at 10% 20%, #16213e 0%, #0f0f1f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        /* Main messenger container */
+        .messenger {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: #f0f2f5;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .messenger-header {
+            background: #ffffff;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e4e6eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(145deg, #1877f2, #0e5fd9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .chat-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #050505;
+        }
+        .chat-info p {
+            font-size: 0.7rem;
+            color: #65676b;
+        }
+        .user-badge {
+            background: #f0f2f5;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #050505;
+        }
+        .user-badge span {
+            color: #1877f2;
+            font-weight: 700;
+        }
+
+        /* Messages container */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #f0f2f5;
+        }
+
+        /* message rows */
+        .msg-row {
+            display: flex;
+            width: 100%;
+            margin: 2px 0;
+        }
+        .msg-left {
+            justify-content: flex-start;
+        }
+        .msg-right {
+            justify-content: flex-end;
+        }
+
+        /* Bubble styles */
+        .bubble {
+            max-width: 70%;
+            padding: 8px 14px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+        .bubble-left {
+            background: #e4e6eb;
+            color: #050505;
+            border-bottom-left-radius: 4px;
+        }
+        .bubble-right {
+            background: #0084ff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .msg-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+        .bubble-left .msg-meta {
+            color: #4b4f56;
+        }
+        .bubble-right .msg-meta {
+            color: #e0f0ff;
+        }
+        .msg-name {
+            font-weight: 700;
+        }
+        .msg-time {
+            font-size: 0.6rem;
+        }
+        .msg-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* Input area */
+        .input-area {
+            background: #ffffff;
+            border-top: 1px solid #e4e6eb;
+            padding: 12px 18px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        #messageInput {
+            flex: 1;
+            border: none;
+            background: #f0f2f5;
+            border-radius: 24px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        #messageInput:focus {
+            background: white;
+            box-shadow: 0 0 0 1px #0084ff;
+        }
+        #sendBtn {
+            background: #0084ff;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #sendBtn:hover {
+            background: #006edb;
+            transform: scale(0.97);
+        }
+
+        /* Dialog overlay */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .register-dialog {
+            background: white;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 380px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.3s ease;
+        }
+        .register-dialog h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #1877f2;
+        }
+        .register-dialog p {
+            color: #65676b;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+        }
+        .register-dialog input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 1px solid #ccd0d5;
+            border-radius: 40px;
+            outline: none;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .register-dialog input:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px rgba(24,119,242,0.2);
+        }
+        .register-dialog button {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+        }
+        .error-msg {
+            color: #e41e3f;
+            font-size: 0.8rem;
+            margin-top: -12px;
+            margin-bottom: 16px;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .empty-messages {
+            text-align: center;
+            color: #65676b;
+            margin-top: 40px;
+        }
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .messages-container::-webkit-scrollbar-track {
+            background: #e4e6eb;
+        }
+        .messages-container::-webkit-scrollbar-thumb {
+            background: #bcc0c8;
+            border-radius: 10px;
+        }
+        @media (max-width: 600px) {
+            .messenger { height: 95vh; }
+            .bubble { max-width: 85%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="messenger" id="messengerApp" style="display: none;">
+    <div class="messenger-header">
+        <div class="header-left">
+            <div class="avatar">💬</div>
+            <div class="chat-info">
+                <h3>Live Messenger</h3>
+                <p>🔒 သင့်နာမည်နဲ့သာ စာပို့နိုင်မယ်</p>
+            </div>
+        </div>
+        <div class="user-badge">
+            👤 <span id="displayUsername">---</span>
+        </div>
+    </div>
+
+    <div class="messages-container" id="messageBox"></div>
+
+    <div class="input-area">
+        <input type="text" id="messageInput" placeholder="Aa" autocomplete="off">
+        <button id="sendBtn">📤 Send</button>
+    </div>
+</div>
+
+<script>
+    const SHEETDB_API = "https://sheetdb.io/api/v1/sstfe8pv9cuq6";
+    const STORAGE_KEY = "messenger_registered_user";
+
+    let currentUser = null;      // store username after registration
+    let cachedMessages = [];
+
+    // Helper: Myanmar Time (UTC+6:30)
+    function getMyanmarTime() {
+        const now = new Date();
+        const offsetMs = 6.5 * 60 * 60 * 1000;
+        const mmTime = new Date(now.getTime() + offsetMs);
+        const year = mmTime.getUTCFullYear();
+        const month = String(mmTime.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(mmTime.getUTCDate()).padStart(2, '0');
+        const hours = String(mmTime.getUTCHours()).padStart(2, '0');
+        const minutes = String(mmTime.getUTCMinutes()).padStart(2, '0');
+        const seconds = String(mmTime.getUTCSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Render messages: left for others, right for current user
+    function renderMessages(messages, myName) {
+        const container = document.getElementById("messageBox");
+        if (!container) return;
+        if (!messages || messages.length === 0) {
+            container.innerHTML = `<div class="empty-messages">✨ No messages yet. Say hello!</div>`;
+            return;
+        }
+        let html = '';
+        for (let msg of messages) {
+            const isMine = (msg.username === myName);
+            const rowClass = isMine ? "msg-right" : "msg-left";
+            const bubbleClass = isMine ? "bubble-right" : "bubble-left";
+            html += `
+                <div class="msg-row ${rowClass}">
+                    <div class="bubble ${bubbleClass}">
+                        <div class="msg-meta">
+                            <span class="msg-name">${escapeHtml(msg.username)}</span>
+                            <span class="msg-time">${escapeHtml(msg.time)}</span>
+                        </div>
+                        <div class="msg-text">${escapeHtml(msg.message)}</div>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // Load messages from SheetDB
+    async function loadMessages() {
+        if (!currentUser) return;
+        try {
+            const res = await fetch(SHEETDB_API);
+            let data = await res.json();
+            if (!Array.isArray(data)) data = [];
+            const valid = data.filter(row => row.username && row.message && row.time);
+            valid.sort((a,b) => new Date(a.time) - new Date(b.time));
+            cachedMessages = valid;
+            renderMessages(cachedMessages, currentUser);
+        } catch (err) {
+            console.error(err);
+            const container = document.getElementById("messageBox");
+            if (container) container.innerHTML = `<div class="empty-messages">⚠️ Connection error: ${err.message}</div>`;
+        }
+    }
+
+    // Send a message
+    async function sendMessage() {
+        if (!currentUser) return;
+        const messageText = document.getElementById("messageInput").value.trim();
+        if (!messageText) {
+            alert("စာသားထည့်ပါ။");
+            return;
+        }
+        const newMsg = {
+            username: currentUser,
+            message: messageText,
+            time: getMyanmarTime()
+        };
+        try {
+            const response = await fetch(SHEETDB_API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newMsg)
+            });
+            if (response.ok) {
+                document.getElementById("messageInput").value = "";
+                await loadMessages();
+            } else {
+                const errText = await response.text();
+                alert("Send failed: " + errText);
+            }
+        } catch (err) {
+            alert("Network error: " + err.message);
+        }
+    }
+
+    // Auto refresh every 2.5 seconds
+    let refreshInterval;
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+            if (currentUser) loadMessages();
+        }, 2500);
+    }
+
+    // ---------- REGISTRATION DIALOG (Chrome Local Storage) ----------
+    function showRegistrationDialog() {
+        const dialogHtml = `
+            <div class="dialog-overlay" id="regOverlay">
+                <div class="register-dialog">
+                    <h2>✍️ Register</h2>
+                    <p>သင့်နာမည်ထည့်ပါ။ နောက်မှ ပြောင်းလို့မရပါ။</p>
+                    <input type="text" id="regName" placeholder="ဥပမာ - မောင်မောင်, မမလေး" maxlength="20" autocomplete="off">
+                    <div id="regError" class="error-msg"></div>
+                    <button id="registerBtn">စတင်မယ် ▶</button>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', dialogHtml);
+        
+        const overlay = document.getElementById('regOverlay');
+        const regInput = document.getElementById('regName');
+        const regBtn = document.getElementById('registerBtn');
+        const errorDiv = document.getElementById('regError');
+        
+        function register() {
+            let username = regInput.value.trim();
+            if (username === "") {
+                errorDiv.innerText = "နာမည် မဖြစ်မနေထည့်ပါ။";
+                return;
+            }
+            if (username.length < 2) {
+                errorDiv.innerText = "နာမည် အနည်းဆုံး ၂ လုံးထည့်ပါ။";
+                return;
+            }
+            // Save to Chrome Local Storage
+            localStorage.setItem(STORAGE_KEY, username);
+            currentUser = username;
+            document.getElementById("displayUsername").innerText = currentUser;
+            document.getElementById("messengerApp").style.display = "flex";
+            overlay.remove();
+            // after registration, load messages & start refresh
+            loadMessages();
+            startAutoRefresh();
+        }
+        
+        regBtn.addEventListener('click', register);
+        regInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') register();
+        });
+    }
+    
+    // Check if user already registered (Chrome local storage)
+    function checkExistingUser() {
+        const savedUser = localStorage.getItem(STORAGE_KEY);
+        if (savedUser && savedUser.trim() !== "") {
+            currentUser = savedUser.trim();
+            document.getElementById("displayUsername").innerText = currentUser;
+            document.getElementById("messengerApp").style.display = "flex";
+            loadMessages();
+            startAutoRefresh();
+        } else {
+            // No user found → show registration dialog
+            showRegistrationDialog();
+        }
+    }
+    
+    // Set up event listeners after DOM ready
+    window.addEventListener("DOMContentLoaded", () => {
+        // Initially hide messenger until registration or load
+        document.getElementById("messengerApp").style.display = "none";
+        checkExistingUser();
+        
+        // Attach send events (will work after currentUser is set)
+        const sendBtn = document.getElementById("sendBtn");
+        const msgInput = document.getElementById("messageInput");
+        if (sendBtn && msgInput) {
+            sendBtn.addEventListener("click", sendMessage);
+            msgInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+        }
+    });
+</script>
+</body>
+</html>
